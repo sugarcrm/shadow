@@ -1572,7 +1572,7 @@ static void shadow_glob(INTERNAL_FUNCTION_PARAMETERS)
 		/* merge data */
 		shadow_glob_add_to_hash(mergedata, return_value, path, instlen, dummy, 0);
 	}
-	zval_dtor(return_value);
+	zval_ptr_dtor(return_value);
 	return_value = &templdata;
 	/* convert mergedata to return */
 	if (Z_TYPE_P(return_value) == IS_ARRAY && Z_ARR_P(return_value) != &zend_empty_array) {
