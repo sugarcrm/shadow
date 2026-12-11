@@ -329,7 +329,7 @@ PHP_MINIT_FUNCTION(shadow)
 		int argno;
 		int argtype;
 		/* Save this for shutdown */
-		SHADOW_G(shadow_override_copy) = estrdup(SHADOW_G(override));
+		SHADOW_G(shadow_override_copy) = pestrdup(SHADOW_G(override), 1);
 		while(*over) {
 			char *next = strchr(over, ',');
 			if(!next) {
@@ -412,7 +412,8 @@ PHP_MSHUTDOWN_FUNCTION(shadow)
 				break;
 			}
 		}
-		efree(SHADOW_G(shadow_override_copy));
+		pefree(SHADOW_G(shadow_override_copy), 1);
+		SHADOW_G(shadow_override_copy) = NULL;
 	}
 	UNREGISTER_INI_ENTRIES();
 	return SUCCESS;
@@ -1572,7 +1573,7 @@ static void shadow_glob(INTERNAL_FUNCTION_PARAMETERS)
 		/* merge data */
 		shadow_glob_add_to_hash(mergedata, return_value, path, instlen, dummy, 0);
 	}
-	zval_dtor(return_value);
+	zval_ptr_dtor(return_value);
 	return_value = &templdata;
 	/* convert mergedata to return */
 	if (Z_TYPE_P(return_value) == IS_ARRAY && Z_ARR_P(return_value) != &zend_empty_array) {

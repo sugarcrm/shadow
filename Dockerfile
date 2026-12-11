@@ -1,7 +1,7 @@
 FROM rockylinux:9
 
 # Set arguments for directory paths and PHP version
-ARG PHP_VERSION=8.5
+ARG PHP_VERSION=8.6
 ARG PHP_BUILD_DIR=/var/task
 ARG PHP_CONF_DIR=/etc/php.d
 ARG PHP_EXT_DIR=/usr/lib64/php/modules
@@ -15,11 +15,11 @@ RUN dnf -y update && \
                    bzip2 bzip2-devel libpng-devel libjpeg-devel \
                    freetype-devel oniguruma-devel libzip-devel zlib-devel
 
-# Enable Remi repository for specified PHP version (default 8.5)
+# Enable Remi repository for specified PHP version (default 8.6)
 RUN dnf -y install https://rpms.remirepo.net/enterprise/remi-release-9.rpm && \
     dnf module reset php -y && \
     dnf module enable php:remi-${PHP_VERSION} -y && \
-    dnf -y install php php-cli php-devel php-pear
+    dnf -y install php php-cli php-devel php-pear php-gd
 
 # Prepare directories for building the PHP extension
 RUN mkdir -p ${PHP_BUILD_DIR}/shadow
@@ -33,11 +33,11 @@ COPY sugarcrm ${PHP_BUILD_DIR}/shadow/sugarcrm/
 # Build and install the PHP extension
 RUN cd ${PHP_BUILD_DIR}/shadow && \
     phpize && \
-    ./configure && \
+    ./configure CFLAGS="-g -O2 -Werror=implicit-function-declaration" && \
     make && \
     make install && \
     echo "extension=shadow.so" > ${PHP_CONF_DIR}/shadow.ini
 
 # Run tests for the PHP extension
 RUN cd ${PHP_BUILD_DIR}/shadow && \
-    php run-tests.php --show-diff .
+    php run-tests.php -j1 --show-diff .

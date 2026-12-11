@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php-version: ['8.2', '8.3', '8.4', '8.5']
+        php-version: ['8.2', '8.3', '8.4', '8.5', '8.6']
     
     name: PHP ${{ matrix.php-version }}
     
@@ -28,6 +28,7 @@ jobs:
       run: |
         docker run --rm php-shadow-extension-${{ matrix.php-version }} php -v
         docker run --rm php-shadow-extension-${{ matrix.php-version }} php -m | grep shadow
+        docker run --rm php-shadow-extension-${{ matrix.php-version }} php -n -d extension=shadow.so -d shadow.override="$(grep '^shadow.override=' sugarcrm/shadow.ini | cut -d= -f2-)" -v
       
     - name: Archive test results
       if: always()
