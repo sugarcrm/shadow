@@ -19,7 +19,7 @@ RUN dnf -y update && \
 RUN dnf -y install https://rpms.remirepo.net/enterprise/remi-release-9.rpm && \
     dnf module reset php -y && \
     dnf module enable php:remi-${PHP_VERSION} -y && \
-    dnf -y install php php-cli php-devel php-pear
+    dnf -y install php php-cli php-devel php-pear php-gd
 
 # Prepare directories for building the PHP extension
 RUN mkdir -p ${PHP_BUILD_DIR}/shadow
@@ -33,7 +33,7 @@ COPY sugarcrm ${PHP_BUILD_DIR}/shadow/sugarcrm/
 # Build and install the PHP extension
 RUN cd ${PHP_BUILD_DIR}/shadow && \
     phpize && \
-    ./configure && \
+    ./configure CFLAGS="-g -O2 -Werror=implicit-function-declaration" && \
     make && \
     make install && \
     echo "extension=shadow.so" > ${PHP_CONF_DIR}/shadow.ini
