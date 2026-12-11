@@ -329,7 +329,7 @@ PHP_MINIT_FUNCTION(shadow)
 		int argno;
 		int argtype;
 		/* Save this for shutdown */
-		SHADOW_G(shadow_override_copy) = estrdup(SHADOW_G(override));
+		SHADOW_G(shadow_override_copy) = pestrdup(SHADOW_G(override), 1);
 		while(*over) {
 			char *next = strchr(over, ',');
 			if(!next) {
@@ -412,7 +412,8 @@ PHP_MSHUTDOWN_FUNCTION(shadow)
 				break;
 			}
 		}
-		efree(SHADOW_G(shadow_override_copy));
+		pefree(SHADOW_G(shadow_override_copy), 1);
+		SHADOW_G(shadow_override_copy) = NULL;
 	}
 	UNREGISTER_INI_ENTRIES();
 	return SUCCESS;
